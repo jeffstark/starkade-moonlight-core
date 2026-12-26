@@ -1,0 +1,46 @@
+# The streaming core, as an XcodeGen spec that Starkade's own project.yml includes. It also builds alone from this folder:
+#   xcodegen && xcodebuild -target Moonlight_iOS     (or Moonlight_tvOS)
+name: Moonlight
+options:
+  deploymentTarget:
+    iOS: "26.1"
+packages:
+  OpenSSL:
+    url: https://github.com/krzyzanowskim/OpenSSL-Package.git
+    from: 3.1.5004
+targets:
+  Moonlight:
+    type: framework
+    platform: [iOS, tvOS]
+    deploymentTarget:
+      tvOS: "26.0"
+    sources:
+      - path: starkade_stream.h
+        headerVisibility: project
+      - path: starkade_stream.c
+      - path: moonlight-common-c
+        headerVisibility: project
+        excludes: ["LICENSE.txt", "README.md", "enet/LICENSE", "nanors/LICENSE"]
+    dependencies:
+      - package: OpenSSL
+    settings:
+      base:
+        PRODUCT_NAME: Moonlight
+        PRODUCT_BUNDLE_IDENTIFIER: me.stark.rommduo.moonlight
+        GENERATE_INFOPLIST_FILE: YES
+        DEFINES_MODULE: NO
+        USE_HEADERMAP: NO # it would let enet's time.h stand in for the system <time.h>
+        SKIP_INSTALL: YES
+        MARKETING_VERSION: "1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        GCC_SYMBOLS_PRIVATE_EXTERN: YES # only starkade_stream() shows
+        GCC_WARN_INHIBIT_ALL_WARNINGS: YES
+        LD_RUNPATH_SEARCH_PATHS: ["$(inherited)", "@executable_path/Frameworks"]
+        GCC_PREPROCESSOR_DEFINITIONS: ["$(inherited)", "HAS_SOCKLEN_T", "__APPLE_USE_RFC_3542",
+                                      # Moonlight's enet: what its CMake finds on Apple platforms.
+                                      "HAS_FCNTL=1", "HAS_IOCTL=1", "HAS_POLL=1", "HAS_GETADDRINFO=1", "HAS_GETNAMEINFO=1",
+                                      "HAS_INET_PTON=1", "HAS_INET_NTOP=1", "HAS_MSGHDR_FLAGS=1"]
+        # Inside Starkade's project the folder is Moonlight/; alone it is the project's own.
+        HEADER_SEARCH_PATHS: ["$(inherited)", "$(PROJECT_DIR)/Moonlight/moonlight-common-c/enet/include", "$(PROJECT_DIR)/Moonlight/moonlight-common-c/nanors",
+                             "$(PROJECT_DIR)/Moonlight/moonlight-common-c/nanors/deps/obl", "$(PROJECT_DIR)/moonlight-common-c/enet/include",
+                             "$(PROJECT_DIR)/moonlight-common-c/nanors", "$(PROJECT_DIR)/moonlight-common-c/nanors/deps/obl"]
