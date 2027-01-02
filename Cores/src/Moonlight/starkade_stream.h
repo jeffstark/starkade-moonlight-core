@@ -4,7 +4,7 @@
 #include <stdbool.h>
 #include <stdint.h>
 
-#define SK_STREAM_VERSION 1
+#define SK_STREAM_VERSION 2
 
 typedef enum { // why a live stream ended; anything else is the PC's own code
     SK_END_NORMAL = 0, SK_END_NO_VIDEO_TRAFFIC, SK_END_NO_VIDEO_FRAME, SK_END_EARLY, SK_END_PROTECTED, SK_END_FRAME_CONVERSION,
@@ -49,6 +49,7 @@ typedef struct {
     void (*pad_state)(uint8_t pad, uint16_t mask, uint32_t buttons, uint8_t left_trigger, uint8_t right_trigger,
                       int16_t left_x, int16_t left_y, int16_t right_x, int16_t right_y);
     void (*pad_motion)(uint8_t pad, uint8_t sensor, float x, float y, float z);
+    void (*key)(uint8_t windows_key, bool down); // a Windows virtual-key code
 } sk_stream_api;
 
 // The framework's only exported symbol.

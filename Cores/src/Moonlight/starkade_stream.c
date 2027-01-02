@@ -112,11 +112,13 @@ static void pad_state(uint8_t pad, uint16_t mask, uint32_t buttons, uint8_t lt, 
     LiSendMultiControllerEvent(pad, mask, (int)buttons, lt, rt, lx, ly, rx, ry);
 }
 static void pad_motion(uint8_t pad, uint8_t sensor, float x, float y, float z) { LiSendControllerMotionEvent(pad, sensor, x, y, z); }
+// The high bit marks a virtual-key code, as Moonlight's own apps send it.
+static void key(uint8_t windows_key, bool down) { LiSendKeyboardEvent((short)(0x8000 | windows_key), down ? KEY_ACTION_DOWN : KEY_ACTION_UP, 0); }
 
 __attribute__((visibility("default"))) const sk_stream_api *starkade_stream(void) {
     static const sk_stream_api api = {
         SK_STREAM_VERSION, start, LiInterruptConnection, LiStopConnection, LiGetMicroseconds, round_trip, LiRequestIdrFrame,
-        mouse_move, mouse_position, mouse_left, pad_arrived, pad_state, pad_motion,
+        mouse_move, mouse_position, mouse_left, pad_arrived, pad_state, pad_motion, key,
     };
     return &api;
 }
